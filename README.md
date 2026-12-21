@@ -155,12 +155,17 @@ npm run build
 
 ## Screenshots / Demonstration
 
-> Add screenshots saved under `docs/screenshots/` before submitting (or replace with a short screen-recording link):
+### Resources page (cards + add/edit form)
+![Resources page](docs/screenshots/resources.png)
 
-- **Resources page (cards + add/edit form):** `docs/screenshots/resources.png`
-- **New Booking page (HTTP 409 clash alert):** `docs/screenshots/clash-409.png`
-- **Bookings table (filters, active/cancelled badges):** `docs/screenshots/bookings.png`
-- **Backend test run:** `docs/screenshots/tests.png`
+### New Booking page (HTTP 409 clash alert)
+![HTTP 409 Booking Conflict alert](docs/screenshots/clash-409.png)
+
+### Bookings table (filters, active & cancelled badges)
+![Bookings table](docs/screenshots/bookings.png)
+
+### Backend Jest + Supertest run
+![Backend test results](docs/screenshots/tests.png)
 
 ---
 
@@ -182,9 +187,10 @@ npm test
 > Never point `TEST_MONGODB_URI` at your development database because `afterEach` clears `bookings` and `resources`.
 
 ### Verification Done
+- Backend Jest + Supertest suite: **1/1 suite, 9/9 tests passed** in `4.463 s` (see screenshot above).
 - Frontend production bundle verified via `npm --prefix client run build` (0 errors).
-- Backend middleware, validation, error handling, `404`, malformed JSON, and `Booking.overlaps()` verified via Supertest smoke checks against `server/app.js`.
 - Backend connected live to MongoDB Atlas (`MongoDB connected`).
+- Manual end-to-end UI flows verified (resource cards, HTTP `409` clash alert, bookings filters & cancel).
 
 ### Known Limitations
 - **No authentication / user roles:** `bookedBy` is entered as plain text; any user can manage resources or cancel bookings.

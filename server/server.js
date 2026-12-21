@@ -1,3 +1,4 @@
+require('dotenv').config();
 const { connectDB } = require('./config/db');
 
 // Connect to DB, then start the app

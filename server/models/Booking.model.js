@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
 const BookingSchema = new mongoose.Schema({
   resource: { type: mongoose.Schema.Types.ObjectId, ref: 'Resource', required: true },
-  title: { type: String, required: true },
-  bookedBy: { type: String, required: true },
+  title: { type: String, required: true, trim: true },
+  bookedBy: { type: String, required: true, trim: true },
   date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
-  startTime: { type: String, required: true, match: /^\d{2}:\d{2}$/ },
-  endTime: { type: String, required: true, match: /^\d{2}:\d{2}$/ },
+  startTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+  endTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
   status: { type: String, enum: ['active', 'cancelled'], default: 'active' },
 }, { timestamps: true });
 
@@ -21,15 +21,15 @@ function toMinutes(t) {
   return h * 60 + m;
 }
 
-// Check overlap between two intervals
+// Check overlap between two intervals [startA, endA) and [startB, endB)
+// Back-to-back bookings (e.g. 09:00-10:00 and 10:00-11:00) do NOT overlap
 function overlaps(startA, endA, startB, endB) {
-  // Start times and end times are "HH:mm" strings
   return toMinutes(startA) < toMinutes(endB) && toMinutes(endA) > toMinutes(startB);
 }
 
 // Static method to find overlapping active bookings for a resource on a date
 // Returns array of matching booking documents
-BookingSchema.statics.findOverlapping = function(resourceId, date, newStart, newEnd, excludeId) {
+BookingSchema.statics.findOverlapping = async function(resourceId, date, newStart, newEnd, excludeId) {
   const query = {
     resource: resourceId,
     date: date,
@@ -38,7 +38,14 @@ BookingSchema.statics.findOverlapping = function(resourceId, date, newStart, new
   if (excludeId) {
     query._id = { $ne: excludeId };
   }
-  return this.find(query);
+  const existing = await this.find(query);
+  return existing.filter((booking) =>
+    overlaps(newStart, newEnd, booking.startTime, booking.endTime)
+  );
 };
 
-module.exports = mongoose.model('Booking', BookingSchema);
+const Booking = mongoose.model('Booking', BookingSchema);
+Booking.toMinutes = toMinutes;
+Booking.overlaps = overlaps;
+
+module.exports = Booking;

@@ -1,17 +1,20 @@
 const express = require('express');
 const cors = require('./middleware/cors');
-const expressValidator = require('./middleware/expressValidator');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+app.use(cors);
 app.use(express.json());
-app.use(cors());
-app.use(expressValidator());
 
-// Routes will be mounted here
-// app.use('/api/resources', require('./routes/resourceRoutes'));
-// app.use('/api/bookings', require('./routes/bookingRoutes'));
+// Mount API routes
+app.use('/api/resources', require('./routes/resourceRoutes'));
+app.use('/api/bookings', require('./routes/bookingRoutes'));
+
+// Return JSON 404 for unknown endpoints
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
 
 // Central error handling must be last
 app.use(errorHandler);

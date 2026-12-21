@@ -1,12 +1,12 @@
-// Simple global express-validator middleware: parse and check that
-// the request body contains a JSON object.
 const { validationResult } = require('express-validator');
 
-async function expressValidator(req, res, next) {
-  if (!req.body || typeof req.body !== 'object') {
-    return res.status(400).json({ error: 'Request body must be a JSON object' });
+// Route middleware: returns 400 with the first validation message if rules fail
+function handleValidation(req, res, next) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: errors.array()[0].msg });
   }
   next();
 }
 
-module.exports = expressValidator;
+module.exports = handleValidation;
